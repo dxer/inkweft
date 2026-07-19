@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" font-family="'Plus Jakarta Sans', 'Outfit', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+  <defs>
+    <linearGradient id="markGradFlat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="weftGradFlat" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mark -->
+  <g transform="translate(4, 8)">
+    <rect width="48" height="48" rx="11" fill="url(#markGradFlat)"/>
+    <path d="M9 20 Q24 13 39 20" stroke="white" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.95"/>
+    <path d="M9 31 Q24 24 39 31" stroke="white" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <circle cx="24" cy="25.5" r="2.8" fill="white"/>
+  </g>
+
+  <!-- Wordmark (uses currentColor so it adapts to light/dark container) -->
+  <text x="64" y="38" font-size="26" font-weight="700" letter-spacing="-0.8" fill="currentColor">Inkweft</text>
+
+  <!-- Weft underline -->
+  <path d="M65 47 Q105 43 145 47" stroke="url(#weftGradFlat)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <text x="65" y="58" font-size="9" font-weight="500" fill="currentColor" opacity="0.55" letter-spacing="2">墨 纬</text>
+</svg>

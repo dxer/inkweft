@@ -1,0 +1,55 @@
+name: 💡 Feature request
+description: Suggest a new capability or improvement
+title: '[Feature]: '
+labels: ['enhancement', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Tell us what you'd like Inkweft to do.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: I'm trying to ... but Inkweft currently can't ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would the ideal solution look like?
+      description: Describe the user-facing behavior. Mockups / sketches are welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+      placeholder: Other workarounds, similar tools, etc.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Markdown rendering
+        - Theme / visual style
+        - Export (PNG / JPG / WebP / GIF / ZIP)
+        - Thread auto-split / pagination
+        - Mermaid diagram
+        - KaTeX math
+        - Mobile (<768px)
+        - Language / i18n
+        - New theme / font preset
+        - Other
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and didn't find a duplicate
+          required: true

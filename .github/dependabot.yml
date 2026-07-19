@@ -1,0 +1,40 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    groups:
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+      radix:
+        patterns:
+          - '@radix-ui/*'
+      build-tooling:
+        patterns:
+          - 'vite'
+          - '@vitejs/*'
+          - 'typescript'
+          - 'tailwindcss'
+          - 'postcss'
+          - 'autoprefixer'
+      i18n:
+        patterns:
+          - 'i18next'
+          - 'react-i18next'
+          - 'i18next-browser-languagedetector'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels:
+      - dependencies
+      - ci

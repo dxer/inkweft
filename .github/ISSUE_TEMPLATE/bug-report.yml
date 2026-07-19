@@ -1,0 +1,80 @@
+name: 🐛 Bug report
+description: Report something that's broken or behaves unexpectedly
+title: '[Bug]: '
+labels: ['bug', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report! Please fill in the sections below.
+        Screenshots or screen recordings are very helpful — attach them by dragging into this box.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the unexpected behavior. Include the smallest Markdown snippet that reproduces it.
+      placeholder: |
+        Steps to reproduce:
+        1. Go to '...'
+        2. Paste this Markdown: '...'
+        3. Click 'Export PNG'
+        4. Observe: ...
+
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Markdown rendering
+        - Theme / visual style
+        - Export (PNG / JPG / WebP / GIF / ZIP)
+        - Thread auto-split / pagination
+        - Mermaid diagram
+        - KaTeX math
+        - Mobile (<768px)
+        - Language / i18n
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro-markdown
+    attributes:
+      label: Repro Markdown
+      description: If relevant, paste the exact Markdown that triggers the issue.
+      render: markdown
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & OS
+      placeholder: 'Chrome 128 / macOS 14, Safari 17 / iPhone 14, etc.'
+
+  - type: input
+    id: language
+    attributes:
+      label: UI language
+      placeholder: 'zh-CN / en-US'
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors
+      description: Paste anything suspicious from DevTools Console (errors/warnings).
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and didn't find a duplicate
+          required: true
+        - label: I can reproduce on the latest `main` branch (or the live demo)
+          required: true

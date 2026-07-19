@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // 在 CSS 首次渲染前同步应用主题模式，避免亮色模式刷新时闪一下暗色 (FOUC)
+      (function () {
+        try {
+          var mode = localStorage.getItem('markdown2pic_mode');
+          var root = document.documentElement;
+          if (mode === 'light') {
+            root.classList.remove('dark');
+          } else {
+            root.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>Inkweft · 墨纬 — Markdown 卡片编织与社交海报导出</title>
+    <meta name="description" content="Inkweft（墨纬）—— 把 Markdown 编织成高颜值社交海报卡片。12 主题 / 6 画框 / Thread 自动分卡，纯前端零后端，一键导出 PNG/JPG/WebP 高清图。" />
+    <!-- Google Fonts: 仅首屏默认字体，其余由 fontLoader 按需加载 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground font-sans">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

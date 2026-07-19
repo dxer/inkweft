@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" font-family="'Plus Jakarta Sans', 'Outfit', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+  <defs>
+    <linearGradient id="markGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="weftGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dark hero background, rounded -->
+  <rect width="640" height="160" rx="20" fill="url(#bgGrad)"/>
+
+  <!-- Mark: rounded square with weave pattern + ink dot -->
+  <g transform="translate(36, 36)">
+    <rect width="88" height="88" rx="20" fill="url(#markGrad)"/>
+    <path d="M16 36 Q44 24 72 36" stroke="white" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.95"/>
+    <path d="M16 56 Q44 44 72 56" stroke="white" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.65"/>
+    <circle cx="44" cy="46" r="5" fill="white"/>
+  </g>
+
+  <!-- Wordmark text -->
+  <text x="148" y="90" font-size="52" font-weight="700" letter-spacing="-1.5" fill="#f8fafc">Inkweft</text>
+
+  <!-- Decorative weft line under wordmark -->
+  <path d="M150 108 Q260 100 372 108" stroke="url(#weftGrad)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Chinese sub-brand + tagline -->
+  <text x="150" y="128" font-size="13" font-weight="500" fill="#cbd5e1" letter-spacing="3" opacity="0.85">墨 纬 · 编 织 文 字 成 卡 片</text>
+
+  <!-- Top-right small mark dot for visual balance -->
+  <circle cx="608" cy="32" r="3" fill="#ec4899" opacity="0.8"/>
+  <circle cx="596" cy="32" r="3" fill="#8b5cf6" opacity="0.8"/>
+  <circle cx="584" cy="32" r="3" fill="#6366f1" opacity="0.8"/>
+</svg>
