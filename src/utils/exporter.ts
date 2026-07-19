@@ -150,3 +150,78 @@ export async function copyCardToClipboard(
     throw error
   }
 }
+
+export async function exportStitchedLongImage(
+  element: HTMLElement,
+  totalPages: number,
+  setActivePageIndex: (index: number) => void,
+  format: ExportFormat = 'png',
+  scale: number = 2,
+  filename: string = 'markdown-cards-long'
+) {
+  try {
+    const canvasList: HTMLCanvasElement[] = []
+    const options = {
+      pixelRatio: scale,
+      cacheBust: true,
+      style: {
+        transform: 'scale(1)',
+        transformOrigin: 'top left',
+      },
+    }
+
+    for (let i = 0; i < totalPages; i++) {
+      setActivePageIndex(i)
+      await new Promise((r) => setTimeout(r, 220))
+      await waitForMermaidIdle()
+
+      const pageCanvas = await htmlToImage.toCanvas(element, options)
+      canvasList.push(pageCanvas)
+    }
+
+    if (canvasList.length === 0) return false
+
+    const masterWidth = Math.max(...canvasList.map((c) => c.width))
+    const totalHeight = canvasList.reduce((sum, c) => sum + c.height, 0)
+
+    const masterCanvas = document.createElement('canvas')
+    masterCanvas.width = masterWidth
+    masterCanvas.height = totalHeight
+    const ctx = masterCanvas.getContext('2d')
+
+    if (!ctx) throw new Error('Could not create 2D canvas context')
+
+    let currentY = 0
+    for (const pageCanvas of canvasList) {
+      const offsetX = Math.floor((masterWidth - pageCanvas.width) / 2)
+      ctx.drawImage(pageCanvas, offsetX, currentY)
+      currentY += pageCanvas.height
+    }
+
+    let dataUrl: string
+    if (format === 'jpeg') {
+      dataUrl = masterCanvas.toDataURL('image/jpeg', 0.95)
+    } else if (format === 'webp') {
+      dataUrl = masterCanvas.toDataURL('image/webp', 0.95)
+    } else {
+      dataUrl = masterCanvas.toDataURL('image/png')
+    }
+
+    const fileExt = format === 'jpeg' ? 'jpg' : format
+    const link = document.createElement('a')
+    link.download = `${filename}-${Date.now()}.${fileExt}`
+    link.href = dataUrl
+    link.click()
+
+    confetti({
+      particleCount: 80,
+      spread: 90,
+      origin: { y: 0.8 },
+    })
+    return true
+  } catch (error) {
+    console.error('Failed to export stitched long image:', error)
+    throw error
+  }
+}
+

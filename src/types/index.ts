@@ -45,6 +45,10 @@ export type CardStyle =
   | 'gradient-border'
   | 'ticket'
   | 'magazine'
+  | 'neon-glow'
+  | 'glassmorphism-card'
+  | 'stamp'
+  | 'minimal-shadow'
 
 export interface Theme {
   id: string

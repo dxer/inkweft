@@ -273,13 +273,21 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({
           }}
         />
 
-        {/* Outer Frame Wrapper for Gradient-Border or Ticket Style */}
+        {/* Outer Frame Wrapper for Card Styles */}
         <div
           className={`w-[540px] max-w-full transition-all relative z-10 ${
             cardStyle === 'gradient-border'
               ? 'p-[3px] rounded-[18px] bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 shadow-2xl'
               : cardStyle === 'ticket'
               ? 'border-2 border-dashed border-white/40 p-1 rounded-xl'
+              : cardStyle === 'neon-glow'
+              ? 'p-[3px] rounded-[20px] bg-gradient-to-tr from-cyan-400 via-indigo-500 to-fuchsia-500 shadow-[0_0_35px_rgba(56,189,248,0.45)] ring-1 ring-cyan-300/50'
+              : cardStyle === 'glassmorphism-card'
+              ? 'p-2 rounded-[22px] bg-white/10 dark:bg-white/5 backdrop-blur-2xl border border-white/30 shadow-2xl ring-1 ring-white/20'
+              : cardStyle === 'stamp'
+              ? 'p-2.5 rounded-lg border-4 border-dotted border-amber-500/40 bg-amber-500/5 shadow-xl'
+              : cardStyle === 'minimal-shadow'
+              ? 'p-1 rounded-2xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.5)] border border-white/20'
               : ''
           }`}
         >
@@ -344,8 +352,9 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({
                   </div>
                 )}
 
-                {/* STYLE 3: Clean / Ticket Header Badge */}
-                {(cardStyle === 'clean' || cardStyle === 'ticket' || cardStyle === 'gradient-border' || cardStyle === 'polaroid') &&
+                {/* STYLE 3: Clean / Ticket / Other Header Badge */}
+                {cardStyle !== 'mac' &&
+                  cardStyle !== 'magazine' &&
                   config.posterCategoryBadge && (
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider opacity-85 uppercase">
@@ -388,12 +397,14 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({
                     <img
                       src={config.watermark.avatarUrl}
                       alt={config.watermark.author}
-                      className="w-7 h-7 rounded-full object-cover border border-white/40 shadow-sm shrink-0"
-                      crossOrigin="anonymous"
+                      className="w-8 h-8 rounded-full object-cover border-2 border-white/40 shadow-md shrink-0 transition-transform hover:scale-105"
+                      {...(config.watermark.avatarUrl.startsWith('http')
+                        ? { crossOrigin: 'anonymous' }
+                        : {})}
                     />
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-primary border border-primary/30 shrink-0">
-                      <User className="w-3.5 h-3.5" />
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white border border-white/40 shadow-sm shrink-0 font-bold text-xs">
+                      {(config.watermark.author || 'A').substring(0, 1).toUpperCase()}
                     </div>
                   )}
                   <div className="flex flex-col">
@@ -401,7 +412,7 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({
                       {config.watermark.author || t('preview.defaultAuthor')}
                     </span>
                     {config.watermark.title && (
-                      <span className="text-[11px] opacity-75 mt-0.5">
+                      <span className="text-[11px] opacity-75 mt-0.5 font-medium">
                         {config.watermark.title}
                       </span>
                     )}

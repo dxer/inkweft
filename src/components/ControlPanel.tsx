@@ -25,11 +25,13 @@ import {
   Wand2,
   Scissors,
   BookOpen,
+  RotateCcw,
 } from 'lucide-react'
 import { CardConfig, AspectRatio, ShadowStyle, FontFamily, CustomTemplate, Theme, SocialPlatform, CardStyle, PosterInspiration } from '../types'
 import { THEMES, ASPECT_RATIOS, PRESET_GRADIENTS, SOCIAL_PLATFORMS, POSTER_FRAME_STYLES } from '../constants/themes'
 import { FONT_REGISTRY } from '../constants/fonts'
 import { POSTER_INSPIRATIONS, buildPosterInspirations } from '../constants/defaults'
+import { buildPresetContentTemplates } from '../constants/templates'
 import {
   getCustomTemplates,
   saveCustomTemplate,
@@ -60,6 +62,8 @@ interface ControlPanelProps {
   onApplySmartLayout?: () => void
   onAutoPaginate?: () => void
   onApplyInspiration?: (inspiration: PosterInspiration) => void
+  onResetDefaults?: () => void
+  onApplyPresetContentTemplate?: (content: string) => void
 }
 
 const ART_WALLPAPERS = [
@@ -75,15 +79,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onApplySmartLayout,
   onAutoPaginate,
   onApplyInspiration,
+  onResetDefaults,
+  onApplyPresetContentTemplate,
 }) => {
   const { t } = useTranslation()
+  const presetContentTemplates = buildPresetContentTemplates()
   const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>([])
   const [newTemplateName, setNewTemplateName] = useState('')
   const [isSavingTemplate, setIsSavingTemplate] = useState(false)
-
-  // Live-localized inspirations — recomputed every render so language switches
-  // refresh content. (useTranslation triggers re-render on language change.)
-  const posterInspirations = POSTER_INSPIRATIONS && buildPosterInspirations()
 
   // Custom User Themes state
   const [customThemes, setCustomThemes] = useState<Theme[]>([])
@@ -197,17 +200,31 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 border border-border/60 rounded-xl bg-card/60 backdrop-blur-sm shadow-sm h-full overflow-y-auto max-h-[85vh]">
+    <div className="flex flex-col border border-border/60 rounded-xl bg-card/60 backdrop-blur-sm shadow-sm h-full overflow-hidden">
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-border/60 pb-3">
-        <h2 className="text-sm font-semibold flex items-center gap-2 text-foreground">
+      <div className="flex items-center justify-between px-3 h-12 border-b border-border/60 bg-muted/30 shrink-0">
+        <h2 className="text-xs font-semibold flex items-center gap-1.5 text-foreground">
           <Sliders className="h-4 w-4 text-primary" />
           {t('panel.title')}
         </h2>
+
+        {onResetDefaults && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 text-[11px] px-2 gap-1 text-muted-foreground hover:text-foreground cursor-pointer"
+            onClick={onResetDefaults}
+            title={t('panel.resetDefaultTooltip')}
+          >
+            <RotateCcw className="h-3 w-3" />
+            {t('panel.resetDefault')}
+          </Button>
+        )}
       </div>
 
-      {/* Categorized Panel Tabs */}
-      <Tabs defaultValue="visuals" className="w-full">
+      <div className="flex-1 p-3 overflow-y-auto space-y-3 scrollbar-thin">
+        {/* Categorized Panel Tabs */}
+        <Tabs defaultValue="visuals" className="w-full">
         <TabsList className="grid grid-cols-3 w-full mb-3 bg-muted/60 p-1">
           <TabsTrigger value="visuals" className="text-[11px] gap-1 px-1 py-1 cursor-pointer">
             <Palette className="h-3 w-3 text-indigo-400" />
@@ -225,50 +242,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
         {/* TAB 1: 海报与主题 */}
         <TabsContent value="visuals" className="space-y-4 mt-0">
-          {/* AI Smart Actions Banner & Inspiration Gallery */}
+          {/* AI Smart Actions Banner */}
           <div className="p-3 rounded-xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent space-y-2.5">
             <Label className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
               <Wand2 className="h-3.5 w-3.5" />
               {t('panel.aiSectionTitle')}
             </Label>
 
-            {/* Row 1: Full-width Taller Poster Inspiration Gallery Dropdown */}
-            {onApplyInspiration && (
-              <Select
-                onValueChange={(val) => {
-                  const found = posterInspirations.find((i) => i.id === val)
-                  if (found) onApplyInspiration(found)
-                }}
-              >
-                <SelectTrigger className="h-10 text-xs font-semibold w-full px-3.5 border-amber-500/40 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 cursor-pointer shadow-sm rounded-lg">
-                  <div className="flex items-center gap-2 truncate">
-                    <BookOpen className="h-4 w-4 shrink-0 text-amber-400" />
-                    <SelectValue placeholder={t('panel.inspirationPlaceholder')} />
-                  </div>
-                </SelectTrigger>
-                <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-[260px] max-h-[340px] p-1.5">
-                  {posterInspirations.map((inspiration) => (
-                    <SelectItem
-                      key={inspiration.id}
-                      value={inspiration.id}
-                      textValue={inspiration.title}
-                      className="cursor-pointer py-3 px-2 my-0.5 border-b border-border/30 last:border-0 transition-colors"
-                    >
-                      <div className="flex flex-col gap-1 text-left pr-1">
-                        <span className="font-semibold text-xs text-foreground flex items-center gap-1.5">
-                          {inspiration.title}
-                        </span>
-                        <span className="text-[11px] text-muted-foreground/90 whitespace-normal leading-relaxed">
-                          {inspiration.description}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-
-            {/* Row 2: 2 Smart Buttons */}
+            {/* Smart Actions Buttons */}
             <div className="grid grid-cols-2 gap-2 pt-0.5">
               <Button
                 size="sm"
@@ -358,33 +339,30 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             )}
           </div>
 
-          {/* Poster Frame Styles Selector */}
+          {/* Poster Frame Styles Selector Dropdown */}
           <div className="space-y-2 pt-2 border-t border-border/50">
             <Label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <Frame className="h-3.5 w-3.5 text-pink-400" />
               {t('panel.frameStyleTitle')}
             </Label>
-            <div className="grid grid-cols-2 gap-2">
-              {POSTER_FRAME_STYLES.map((frame) => {
-                const isActive = (config.cardStyle || 'mac') === frame.id
-                return (
-                  <button
-                    key={frame.id}
-                    onClick={() => updateConfig('cardStyle', frame.id as CardStyle)}
-                    className={`flex flex-col items-start p-2 rounded-lg border text-left transition-all cursor-pointer ${
-                      isActive
-                        ? 'border-pink-500 bg-pink-500/10 text-pink-400 font-semibold ring-1 ring-pink-500/30'
-                        : 'border-border/60 hover:bg-accent/50 text-muted-foreground'
-                    }`}
-                  >
-                    <span className="text-xs font-medium">{frame.name}</span>
-                    <span className="text-[10px] opacity-70 truncate w-full">
-                      {frame.description}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+            <Select
+              value={config.cardStyle || 'mac'}
+              onValueChange={(val) => updateConfig('cardStyle', val as CardStyle)}
+            >
+              <SelectTrigger className="h-9 text-xs font-semibold w-full bg-background cursor-pointer">
+                <SelectValue placeholder={t('panel.frameStyleTitle')} />
+              </SelectTrigger>
+              <SelectContent className="max-h-[300px]">
+                {POSTER_FRAME_STYLES.map((frame) => (
+                  <SelectItem key={frame.id} value={frame.id} className="cursor-pointer py-2">
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-xs text-foreground">{frame.name}</span>
+                      <span className="text-[10px] text-muted-foreground">{frame.description}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Poster Category Badge Input */}
@@ -414,6 +392,33 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 />
               </div>
             </div>
+          </div>
+
+          {/* Preset Starter Content Templates Dropdown */}
+          <div className="space-y-2 pt-2 border-t border-border/50">
+            <Label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <BookOpen className="h-3.5 w-3.5 text-indigo-400" />
+              {t('editor.templates')}
+            </Label>
+            <Select
+              onValueChange={(val) => {
+                const found = presetContentTemplates.find((tpl) => tpl.id === val)
+                if (found && onApplyPresetContentTemplate) {
+                  onApplyPresetContentTemplate(found.content)
+                }
+              }}
+            >
+              <SelectTrigger className="h-9 text-xs font-semibold w-full bg-background cursor-pointer border-border/60">
+                <SelectValue placeholder={t('editor.templatesPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent className="max-h-[300px]">
+                {presetContentTemplates.map((tpl) => (
+                  <SelectItem key={tpl.id} value={tpl.id} className="cursor-pointer text-xs py-2">
+                    <span className="font-medium text-foreground">{tpl.title}</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Custom Saved Templates Manager */}
@@ -578,50 +583,54 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               </div>
             )}
 
-            {/* Grid display */}
-            <div className="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
-              {allThemes.map((theme) => {
-                const isActive = config.themeId === theme.id
-                const isUserTheme = theme.id.startsWith('custom-theme-')
-                return (
-                  <button
-                    key={theme.id}
-                    onClick={() => {
-                      onChange({
-                        ...config,
-                        themeId: theme.id,
-                        fontFamily: theme.fontFamily,
-                      })
-                    }}
-                    className={`group relative flex flex-col justify-between p-2 rounded-lg border text-left transition-all cursor-pointer ${
-                      isActive
-                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                        : 'border-border/60 hover:border-border hover:bg-accent/40'
-                    }`}
-                  >
-                    <div
-                      className="w-full h-6 rounded-md mb-1.5 shadow-inner border border-white/10"
-                      style={{ background: theme.bgGradient }}
-                    />
-                    <div className="flex items-center justify-between w-full">
-                      <span className="text-[11px] font-medium truncate">
-                        {theme.name}
-                      </span>
-                      {isUserTheme ? (
-                        <button
-                          onClick={(e) => handleDeleteTheme(theme.id, e)}
-                          className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 cursor-pointer"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      ) : (
-                        isActive && <Check className="h-3 w-3 text-primary shrink-0" />
-                      )}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
+            {/* Theme Select Dropdown */}
+            <Select
+              value={config.themeId}
+              onValueChange={(val) => {
+                const found = allThemes.find((t) => t.id === val)
+                if (found) {
+                  onChange({
+                    ...config,
+                    themeId: found.id,
+                    fontFamily: found.fontFamily,
+                  })
+                }
+              }}
+            >
+              <SelectTrigger className="h-10 text-xs font-semibold w-full bg-background cursor-pointer border-border/60">
+                <SelectValue placeholder={t('panel.themesTitle', { count: allThemes.length })} />
+              </SelectTrigger>
+              <SelectContent className="max-h-[320px]">
+                {allThemes.map((theme) => {
+                  const isUserTheme = theme.id.startsWith('custom-theme-')
+                  return (
+                    <SelectItem key={theme.id} value={theme.id} className="cursor-pointer py-2">
+                      <div className="flex items-center justify-between gap-3 w-full pr-2">
+                        <div className="flex items-center gap-2.5 truncate">
+                          <div
+                            className="h-4 w-6 rounded border border-white/20 shrink-0 shadow-sm"
+                            style={{ background: theme.bgGradient }}
+                          />
+                          <div className="flex flex-col truncate">
+                            <span className="font-semibold text-xs text-foreground flex items-center gap-1">
+                              {theme.name}
+                              {isUserTheme && (
+                                <span className="text-[9px] px-1 py-0.2 rounded bg-indigo-500/20 text-indigo-400 font-normal">
+                                  DIY
+                                </span>
+                              )}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground truncate max-w-[210px]">
+                              {theme.description}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </SelectItem>
+                  )
+                })}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Custom Background Gradients & Art Wallpapers */}
@@ -643,47 +652,51 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               </label>
             </div>
 
-            {/* Presets Grid */}
-            <div className="grid grid-cols-4 gap-1.5">
-              {PRESET_GRADIENTS.map((preset, index) => (
-                <button
-                  key={`grad-${index}`}
-                  onClick={() => {
-                    onChange({
-                      ...config,
-                      customBgType: 'gradient',
-                      customBgValue: preset.value,
-                    })
-                  }}
-                  title={preset.label}
-                  className={`h-7 rounded-md border border-white/10 transition-transform hover:scale-105 cursor-pointer ${
-                    config.customBgValue === preset.value
-                      ? 'ring-2 ring-primary border-primary'
-                      : ''
-                  }`}
-                  style={{ background: preset.value }}
-                />
-              ))}
-              {ART_WALLPAPERS.map((art, index) => (
-                <button
-                  key={`art-${index}`}
-                  onClick={() => {
-                    onChange({
-                      ...config,
-                      customBgType: 'image',
-                      customBgValue: art.value,
-                    })
-                  }}
-                  title={t(art.labelKey)}
-                  className={`h-7 rounded-md border border-white/10 transition-transform hover:scale-105 bg-cover bg-center cursor-pointer ${
-                    config.customBgValue === art.value
-                      ? 'ring-2 ring-primary border-primary'
-                      : ''
-                  }`}
-                  style={{ backgroundImage: art.value }}
-                />
-              ))}
-            </div>
+            <Select
+              value={config.customBgValue}
+              onValueChange={(val) => {
+                const isImage = val.startsWith('url(')
+                onChange({
+                  ...config,
+                  customBgType: isImage ? 'image' : 'gradient',
+                  customBgValue: val,
+                })
+              }}
+            >
+              <SelectTrigger className="h-10 text-xs font-semibold w-full bg-background cursor-pointer border-border/60">
+                <SelectValue placeholder={t('panel.backgroundTitle')} />
+              </SelectTrigger>
+              <SelectContent className="max-h-[300px]">
+                <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                  🌈 渐变色调 (Gradients)
+                </div>
+                {PRESET_GRADIENTS.map((preset, index) => (
+                  <SelectItem key={`grad-${index}`} value={preset.value} className="cursor-pointer py-1.5">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className="h-4 w-6 rounded border border-white/20 shrink-0 shadow-sm"
+                        style={{ background: preset.value }}
+                      />
+                      <span className="text-xs font-medium">{preset.label}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+                <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider pt-2 border-t border-border/40 mt-1">
+                  🖼️ 艺术壁纸 (Art Wallpapers)
+                </div>
+                {ART_WALLPAPERS.map((art, index) => (
+                  <SelectItem key={`art-${index}`} value={art.value} className="cursor-pointer py-1.5">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className="h-4 w-6 rounded border border-white/20 shrink-0 shadow-sm bg-cover bg-center"
+                        style={{ backgroundImage: art.value }}
+                      />
+                      <span className="text-xs font-medium">{t(art.labelKey)}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             <div className="flex items-center justify-between pt-1">
               <Label htmlFor="glass-toggle" className="text-xs cursor-pointer">
@@ -1016,9 +1029,31 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-[11px]">{t('panel.avatarLabel')}</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-[11px]">{t('panel.avatarLabel')}</Label>
+                    <label className="text-[10px] text-primary hover:underline cursor-pointer flex items-center gap-1 font-medium">
+                      <Upload className="h-3 w-3" />
+                      <span>{t('panel.uploadAvatar')}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0]
+                          if (file) {
+                            const reader = new FileReader()
+                            reader.onload = (evt) => {
+                              const res = evt.target?.result as string
+                              if (res) updateWatermark('avatarUrl', res)
+                            }
+                            reader.readAsDataURL(file)
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                   <Input
-                    className="h-8 text-xs"
+                    className="h-8 text-xs font-mono"
                     value={config.watermark.avatarUrl}
                     onChange={(e) => updateWatermark('avatarUrl', e.target.value)}
                     placeholder={t('panel.avatarPlaceholder')}
@@ -1029,6 +1064,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           </div>
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   )
 }

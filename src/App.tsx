@@ -6,10 +6,11 @@ import { PreviewCard } from './components/PreviewCard'
 import { ControlPanel } from './components/ControlPanel'
 import { CardConfig, ExportFormat, ExportScale, PosterInspiration } from './types'
 import { DEFAULT_CARD_CONFIG, DEMO_MARKDOWN, buildDemoMarkdown } from './constants/defaults'
-import { exportCardImage, exportThreadCardsAsZip, copyCardToClipboard } from './utils/exporter'
+import { exportCardImage, exportThreadCardsAsZip, copyCardToClipboard, exportStitchedLongImage } from './utils/exporter'
 import { exportThreadAsGif } from './utils/gifExporter'
 import { analyzeAndApplySmartLayout } from './utils/smartLayout'
 import { autoPaginateMarkdown } from './utils/smartPaginator'
+import { getRandomCardConfig } from './utils/shuffleStyle'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs'
 import { Button } from './components/ui/button'
 import {
@@ -26,6 +27,7 @@ import {
   Check,
   Archive,
   Film,
+  Layers,
 } from 'lucide-react'
 
 const STORAGE_KEY_MD = 'markdown2pic_content'
@@ -202,6 +204,20 @@ export function App() {
     )
   }
 
+  const handleShuffleStyleAction = () => {
+    const result = getRandomCardConfig(config)
+    setConfig((prev) => ({
+      ...prev,
+      ...result.configPartial,
+    }))
+    showToast(t('app.toastShuffled', { summary: result.summary }))
+  }
+
+  const handleResetDefaultsAction = () => {
+    setConfig(DEFAULT_CARD_CONFIG)
+    showToast(t('app.toastReset'))
+  }
+
   const handleExport = async () => {
     const targetNode = cardRef.current || theaterCardRef.current
     if (!targetNode) return
@@ -259,6 +275,27 @@ export function App() {
     }
   }
 
+  const handleExportStitchedLong = async () => {
+    const targetNode = cardRef.current || theaterCardRef.current
+    if (!targetNode) return
+    setIsExporting(true)
+    try {
+      showToast(t('app.toastStitchedStarting'))
+      await exportStitchedLongImage(
+        targetNode,
+        threadPages.length,
+        (idx) => setActiveThreadIndex(idx),
+        exportFormat,
+        exportScale,
+        'markdown-cards-long'
+      )
+    } catch (e) {
+      alert(t('app.errorStitched'))
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   const handleCopy = async (scale: ExportScale) => {
     const targetNode = cardRef.current || theaterCardRef.current
     if (!targetNode) return
@@ -276,6 +313,27 @@ export function App() {
 
   const currentMarkdownPage = threadPages[activeThreadIndex] || markdown
 
+  // Global Keyboard Shortcuts Listener (Ctrl+Enter, Ctrl+Shift+C, Ctrl+Shift+T)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isCmdOrCtrl = e.metaKey || e.ctrlKey
+
+      if (isCmdOrCtrl && e.key === 'Enter') {
+        e.preventDefault()
+        handleExport()
+      } else if (isCmdOrCtrl && e.shiftKey && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault()
+        handleCopy(2)
+      } else if (isCmdOrCtrl && e.shiftKey && (e.key === 't' || e.key === 'T')) {
+        e.preventDefault()
+        setIsTheaterMode((prev) => !prev)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [exportFormat, exportScale, threadPages.length, activeThreadIndex])
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground transition-colors duration-200">
       {/* Toast Notification Banner */}
@@ -292,10 +350,13 @@ export function App() {
         onFormatChange={setExportFormat}
         onScaleChange={setExportScale}
         onExport={handleExport}
+        onExportStitchedLong={handleExportStitchedLong}
+        onShuffleStyle={handleShuffleStyleAction}
         onCopy={handleCopy}
         isExporting={isExporting}
         isDarkMode={isDarkMode}
         onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
+        totalPages={threadPages.length}
       />
 
       {/* Fullscreen Theater Focus Overlay */}
@@ -416,6 +477,9 @@ export function App() {
                   onLoadDemo={handleLoadDemo}
                   onApplyInspiration={handleApplyInspiration}
                   onApplySmartConfig={handleApplySmartConfig}
+                  onFileImported={(fname) =>
+                    showToast(t('editor.toastFileImported', { filename: fname }))
+                  }
                 />
               </div>
             </TabsContent>
@@ -488,13 +552,16 @@ export function App() {
               onLoadDemo={handleLoadDemo}
               onApplyInspiration={handleApplyInspiration}
               onApplySmartConfig={handleApplySmartConfig}
+              onFileImported={(fname) =>
+                showToast(t('editor.toastFileImported', { filename: fname }))
+              }
             />
           </div>
 
           {/* Center: Stage Live Card Preview (5 Cols with Studio Dot Pattern) */}
-          <div className="col-span-5 flex flex-col items-center justify-between min-h-[calc(100vh-100px)] bg-muted/15 border border-border/50 rounded-xl p-4 relative overflow-y-auto max-h-[calc(100vh-100px)] group bg-stage-pattern shadow-sm">
+          <div className="col-span-5 flex flex-col items-center justify-between h-[calc(100vh-100px)] bg-card/60 border border-border/60 rounded-xl relative overflow-hidden backdrop-blur-sm shadow-sm group bg-stage-pattern">
             {/* Stage Top Header Bar */}
-            <div className="w-full text-xs font-semibold text-muted-foreground mb-2 flex items-center justify-between backdrop-blur-md bg-background/50 p-2.5 rounded-lg border border-border/50 shadow-sm">
+            <div className="w-full text-xs font-semibold text-muted-foreground flex items-center justify-between bg-muted/30 px-3 h-12 border-b border-border/60 shrink-0">
               <span className="flex items-center gap-1.5 text-foreground font-semibold">
                 <Eye className="h-3.5 w-3.5 text-primary" />
                 {t('app.stageTitle')}
@@ -616,6 +683,35 @@ export function App() {
                 </div>
               )}
 
+              {/* Thread Export Actions in Floating Dock (if multi-page Thread) */}
+              {config.isThreadMode && threadPages.length > 1 && (
+                <div className="flex items-center gap-1.5 border-r border-border/60 pr-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-[11px] gap-1 px-2 border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
+                    onClick={handleExportStitchedLong}
+                    disabled={isExporting}
+                    title={t('app.exportStitchedLongTooltip')}
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    {t('app.exportStitchedLong', { count: threadPages.length })}
+                  </Button>
+
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-[11px] gap-1 px-2 border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
+                    onClick={handleExportAllPages}
+                    disabled={isExporting}
+                    title={t('app.exportZipTooltip')}
+                  >
+                    <Archive className="h-3.5 w-3.5" />
+                    {t('app.exportZip', { count: threadPages.length })}
+                  </Button>
+                </div>
+              )}
+
               {/* Quick Actions */}
               <Button
                 size="sm"
@@ -653,6 +749,11 @@ export function App() {
               onApplySmartLayout={handleSmartLayoutAction}
               onAutoPaginate={handleAutoPaginateAction}
               onApplyInspiration={handleApplyInspiration}
+              onResetDefaults={handleResetDefaultsAction}
+              onApplyPresetContentTemplate={(content) => {
+                setMarkdown(content)
+                showToast(t('app.toastDemoLoaded'))
+              }}
             />
           </div>
         </div>

@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import {
-  Image,
   Download,
   Copy,
   Check,
@@ -8,6 +7,8 @@ import {
   Moon,
   Github,
   Languages,
+  Layers,
+  Dices,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './ui/button'
@@ -27,10 +28,13 @@ interface HeaderProps {
   onFormatChange: (format: ExportFormat) => void
   onScaleChange: (scale: ExportScale) => void
   onExport: () => Promise<void>
+  onExportStitchedLong?: () => Promise<void>
+  onShuffleStyle?: () => void
   onCopy: (scale: ExportScale) => Promise<void>
   isExporting: boolean
   isDarkMode: boolean
   onToggleDarkMode: () => void
+  totalPages?: number
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -39,14 +43,18 @@ export const Header: React.FC<HeaderProps> = ({
   onFormatChange,
   onScaleChange,
   onExport,
+  onExportStitchedLong,
+  onShuffleStyle,
   onCopy,
   isExporting,
   isDarkMode,
   onToggleDarkMode,
+  totalPages = 1,
 }) => {
   const { t, i18n } = useTranslation()
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
+  const [downloadingLong, setDownloadingLong] = useState(false)
 
   const handleCopy = async () => {
     try {
@@ -67,6 +75,16 @@ export const Header: React.FC<HeaderProps> = ({
     }
   }
 
+  const handleDownloadLong = async () => {
+    if (!onExportStitchedLong) return
+    try {
+      setDownloadingLong(true)
+      await onExportStitchedLong()
+    } finally {
+      setDownloadingLong(false)
+    }
+  }
+
   const handleLanguageChange = (code: string) => {
     i18n.changeLanguage(code)
   }
@@ -79,9 +97,11 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Logo & Title */}
         <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 text-white font-bold transition-transform hover:scale-105">
-              <Image className="h-5 w-5" />
-            </div>
+            <img
+              src="/favicon.svg"
+              alt="Inkweft Logo"
+              className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-500/25 transition-transform hover:scale-105 select-none"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-bold text-base tracking-tight text-foreground">
@@ -174,12 +194,44 @@ export const Header: React.FC<HeaderProps> = ({
             size="sm"
             variant="gradient"
             onClick={handleDownload}
-            disabled={isExporting || downloading}
-            className="h-9 sm:h-8 min-h-[44px] sm:min-h-0 text-xs gap-1.5 shadow-indigo-500/25"
+            disabled={isExporting || downloading || downloadingLong}
+            className="h-9 sm:h-8 min-h-[44px] sm:min-h-0 text-xs gap-1.5 shadow-indigo-500/25 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             {downloading ? t('header.downloading') : t('header.download', { format: formatLabel })}
           </Button>
+
+          {/* Style Shuffle Button */}
+          {onShuffleStyle && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onShuffleStyle}
+              disabled={isExporting}
+              className="h-9 sm:h-8 min-h-[44px] sm:min-h-0 text-xs gap-1.5 border-purple-500/40 text-purple-400 hover:bg-purple-500/10 shadow-sm cursor-pointer"
+              title={t('header.shuffleTooltip')}
+            >
+              <Dices className="h-3.5 w-3.5 text-purple-400" />
+              {t('header.shuffleStyle')}
+            </Button>
+          )}
+
+          {/* Stitched Long Image Button (if totalPages > 1) */}
+          {totalPages > 1 && onExportStitchedLong && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleDownloadLong}
+              disabled={isExporting || downloading || downloadingLong}
+              className="h-9 sm:h-8 min-h-[44px] sm:min-h-0 text-xs gap-1.5 border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10 shadow-sm cursor-pointer"
+              title={t('app.exportStitchedLongTooltip')}
+            >
+              <Layers className="h-3.5 w-3.5 text-indigo-400" />
+              {downloadingLong
+                ? t('header.downloading')
+                : t('header.downloadLong', { format: formatLabel })}
+            </Button>
+          )}
 
           {/* Language Switcher */}
           <Select value={i18n.language} onValueChange={handleLanguageChange}>
